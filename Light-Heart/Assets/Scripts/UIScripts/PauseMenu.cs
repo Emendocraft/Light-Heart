@@ -6,7 +6,7 @@ public class PauseMenu : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private GameObject pauseMenuPanel;
-    [SerializeField] private FPSController player;
+    [SerializeField] private PlayerMovementCC player;
 
     [Header("Optional: Fade")]
     [SerializeField] private CanvasGroup canvasGroup;

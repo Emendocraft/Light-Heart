@@ -3,7 +3,7 @@ using UnityEngine.UI;
 
 public class StaminaUI : MonoBehaviour
 {
-    [SerializeField] private FPSController player;
+    [SerializeField] private PlayerMovementCC player;
     [SerializeField] private Image staminaSliderBar;
 
     [Header("Optional: ausblenden wenn voll")]
@@ -15,7 +15,7 @@ public class StaminaUI : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        
+
     }
 
     // Update is called once per frame

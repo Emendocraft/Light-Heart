@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class FPSController : MonoBehaviour
+public class PlayerMovementCC : MonoBehaviour
 {
     [Header("Stamina")]
     public float maxStamina = 100f;
