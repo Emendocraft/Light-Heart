@@ -15,12 +15,15 @@ public class PlayerMovementCC : MonoBehaviour
     public float walkspeed = 6f;
     public float sprintspeed = 10f;
     public float mouseSensitivity = 150f;
+    public float minPitch = -10f;
+    public float maxPitch = 60f;
+    public float rotationSpeed = 720f;
     public float gravity = -9.81f;
     public float jumpHeight = 2f;
 
     public Camera playerCamera;
     public float normalFOV = 60f;
-    public float sprintFOV = 80f;
+    public float sprintFOV = 70f;
     public float fovSpeed = 8f;
 
     public Transform cameraTransform;
@@ -34,6 +37,7 @@ public class PlayerMovementCC : MonoBehaviour
     private bool isGrounded;
 
     float xRotation = 0f;
+    float yRotation = 0f;
 
     void Start()
     {
@@ -47,8 +51,8 @@ public class PlayerMovementCC : MonoBehaviour
 
     void Update()
     {
-        HandleMouseLook();
         HandleMovement();
+        HandleMouseLook();
     }
 
     void HandleMouseLook()
@@ -56,11 +60,11 @@ public class PlayerMovementCC : MonoBehaviour
         float mouseX = Input.GetAxis("Mouse X") * mouseSensitivity * Time.deltaTime;
         float mouseY = Input.GetAxis("Mouse Y") * mouseSensitivity * Time.deltaTime;
 
+        yRotation += mouseX;
         xRotation -= mouseY;
-        xRotation = Mathf.Clamp(xRotation, -90f, 90f);
+        xRotation = Mathf.Clamp(xRotation, minPitch, maxPitch);
 
-        cameraTransform.localRotation = Quaternion.Euler(xRotation, 0f, 0f);
-        transform.Rotate(Vector3.up * mouseX);
+        cameraTransform.rotation = Quaternion.Euler(xRotation, yRotation, 0f);
     }
 
     void HandleMovement()
@@ -77,17 +81,29 @@ public class PlayerMovementCC : MonoBehaviour
         float z = Input.GetAxis("Vertical");
 
         // Check if sprint key is held
-        bool isMovingForward = z > 0;
-        bool wantsToSprint = Input.GetKey(KeyCode.LeftShift) && isMovingForward && isGrounded;
+        bool hasMoveInput = new Vector2(x, z).sqrMagnitude > 0.01f;
+        bool wantsToSprint = Input.GetKey(KeyCode.LeftShift) && hasMoveInput && isGrounded;
         bool isSprinting = wantsToSprint && currentStamina > 0f;
         HandleStamina(isSprinting);
         HandleFOV(isSprinting);
 
         float currentSpeed = isSprinting ? sprintspeed : walkspeed;
 
-        Vector3 move = transform.right * x + transform.forward * z;
+        // Make sure that when moving the player follows the camera
+        Quaternion yawRotation = Quaternion.Euler(0f, yRotation, 0f);
+        Vector3 camForward = yawRotation * Vector3.forward;
+        Vector3 camRight = yawRotation * Vector3.right;
+
+        Vector3 move = camRight * x + camForward * z;
+        move = Vector3.ClampMagnitude(move, 1f); // Diagonal movement is not faster than normal movement anymore
         controller.Move(move * currentSpeed * Time.deltaTime);
 
+        if (move.sqrMagnitude > 0.01f)
+        {
+            Quaternion targetRotation = Quaternion.LookRotation(move);
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRotation, rotationSpeed * Time.deltaTime);
+        }
+        
         // Jump
         if (Input.GetButtonDown("Jump") && isGrounded)
         {
