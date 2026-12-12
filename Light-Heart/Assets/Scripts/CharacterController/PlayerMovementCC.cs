@@ -14,7 +14,7 @@ public class PlayerMovementCC : MonoBehaviour
 
     public float walkspeed = 6f;
     public float sprintspeed = 10f;
-    public float mouseSensitivity = 150f;
+    public float mouseSensitivity = 2.5f;
     public float minPitch = -10f;
     public float maxPitch = 60f;
     public float rotationSpeed = 720f;
@@ -57,8 +57,8 @@ public class PlayerMovementCC : MonoBehaviour
 
     void HandleMouseLook()
     {
-        float mouseX = Input.GetAxis("Mouse X") * mouseSensitivity * Time.deltaTime;
-        float mouseY = Input.GetAxis("Mouse Y") * mouseSensitivity * Time.deltaTime;
+        float mouseX = Input.GetAxis("Mouse X") * mouseSensitivity;
+        float mouseY = Input.GetAxis("Mouse Y") * mouseSensitivity;
 
         yRotation += mouseX;
         xRotation -= mouseY;

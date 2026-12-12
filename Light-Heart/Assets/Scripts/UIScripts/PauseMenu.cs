@@ -1,6 +1,6 @@
-using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.Rendering;
 
 public class PauseMenu : MonoBehaviour
 {
@@ -12,6 +12,10 @@ public class PauseMenu : MonoBehaviour
     [SerializeField] private CanvasGroup canvasGroup;
     [SerializeField] private float fadeSpeed = 8f;
 
+    [Header("Optional: Pause Look (Post-Processing)")]
+    [SerializeField] private Volume pauseVolume;
+    [SerializeField] private float volumeFadeSpeed = 5f;
+
     public static bool IsPaused { get; private set; }
 
     private bool isFading;
@@ -21,7 +25,10 @@ public class PauseMenu : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-
+        if (pauseVolume != null)
+        {
+            pauseVolume.weight = 0f;
+        }
     }
 
     // Update is called once per frame
@@ -44,6 +51,11 @@ public class PauseMenu : MonoBehaviour
                 isFading = false;
                 if (!IsPaused) pauseMenuPanel.SetActive(false);
             }
+        }
+        if (pauseVolume != null)
+        {
+            float volumeTarget = IsPaused ? 1f : 0f;
+            pauseVolume.weight = Mathf.MoveTowards(pauseVolume.weight, volumeTarget, volumeFadeSpeed * Time.unscaledDeltaTime);
         }
     }
 

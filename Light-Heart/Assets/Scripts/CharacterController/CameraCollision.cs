@@ -7,7 +7,7 @@ public class CameraCollision : MonoBehaviour
     [SerializeField] private float maxDistance = 4f;
     [SerializeField] private float cameraRadius = 0.3f;
     [SerializeField] private LayerMask collisionMask;
-    [SerializeField] private float zoomOutSpeed = 4f;
+    [SerializeField] private float zoomOutSpeed = 20f;
 
     private float currentDistance;
 
@@ -16,12 +16,6 @@ public class CameraCollision : MonoBehaviour
     void Start()
     {
         currentDistance = maxDistance;
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
     }
 
     // LateUpdate runs after all Update calls, so the pivot has already been rotated this frame
@@ -46,7 +40,7 @@ public class CameraCollision : MonoBehaviour
         else
         {
             // The way is free again: move back out smoothly
-            currentDistance = Mathf.MoveTowards(currentDistance, targetDistance, zoomOutSpeed);
+            currentDistance = Mathf.MoveTowards(currentDistance, targetDistance, zoomOutSpeed * Time.deltaTime);
         }
 
         transform.position = pivot.position + direction * currentDistance;
