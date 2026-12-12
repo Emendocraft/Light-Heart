@@ -1,7 +1,15 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class PlayerMovementCC : MonoBehaviour
 {
+    [Header("Input")]
+    [SerializeField] private InputActionReference moveAction;
+    [SerializeField] private InputActionReference lookAction;
+    [SerializeField] private InputActionReference jumpAction;
+    [SerializeField] private InputActionReference sprintAction;
+    private const float mouseDeltaScale = 0.1f;
+
     [Header("Stamina")]
     public float maxStamina = 100f;
     public float staminaDrainRate = 20f;
@@ -39,6 +47,21 @@ public class PlayerMovementCC : MonoBehaviour
     float xRotation = 0f;
     float yRotation = 0f;
 
+    private void OnEnable()
+    {
+        moveAction.action.Enable();
+        lookAction.action.Enable();
+        jumpAction.action.Enable();
+        sprintAction.action.Enable();
+    }
+
+    private void OnDisable()
+    {
+        moveAction.action.Disable();
+        lookAction.action.Disable();
+        jumpAction.action.Disable();
+        sprintAction.action.Disable();
+    }
     void Start()
     {
         controller = GetComponent<CharacterController>();
@@ -57,8 +80,9 @@ public class PlayerMovementCC : MonoBehaviour
 
     void HandleMouseLook()
     {
-        float mouseX = Input.GetAxis("Mouse X") * mouseSensitivity;
-        float mouseY = Input.GetAxis("Mouse Y") * mouseSensitivity;
+        Vector2 lookInput = lookAction.action.ReadValue<Vector2>();
+        float mouseX = lookInput.x * mouseSensitivity * mouseDeltaScale;
+        float mouseY = lookInput.y * mouseSensitivity * mouseDeltaScale;
 
         yRotation += mouseX;
         xRotation -= mouseY;
@@ -77,12 +101,13 @@ public class PlayerMovementCC : MonoBehaviour
             velocity.y = -2f;
         }
 
-        float x = Input.GetAxis("Horizontal");
-        float z = Input.GetAxis("Vertical");
+        Vector2 moveInput = moveAction.action.ReadValue<Vector2>();
+        float x = moveInput.x;
+        float z = moveInput.y;
 
         // Check if sprint key is held
-        bool hasMoveInput = new Vector2(x, z).sqrMagnitude > 0.01f;
-        bool wantsToSprint = Input.GetKey(KeyCode.LeftShift) && hasMoveInput && isGrounded;
+        bool hasMoveInput = moveInput.sqrMagnitude > 0.01f;
+        bool wantsToSprint = sprintAction.action.IsPressed() && hasMoveInput && isGrounded;
         bool isSprinting = wantsToSprint && currentStamina > 0f;
         HandleStamina(isSprinting);
         HandleFOV(isSprinting);
@@ -105,7 +130,7 @@ public class PlayerMovementCC : MonoBehaviour
         }
         
         // Jump
-        if (Input.GetButtonDown("Jump") && isGrounded)
+        if (jumpAction.action.WasPressedThisFrame() && isGrounded)
         {
             velocity.y = Mathf.Sqrt(jumpHeight * -2f * gravity);
         }

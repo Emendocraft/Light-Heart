@@ -1,12 +1,14 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.Rendering;
+using UnityEngine.InputSystem;
 
 public class PauseMenu : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private GameObject pauseMenuPanel;
     [SerializeField] private PlayerMovementCC player;
+    [SerializeField] private InputActionReference pauseAction;
 
     [Header("Optional: Fade")]
     [SerializeField] private CanvasGroup canvasGroup;
@@ -21,6 +23,15 @@ public class PauseMenu : MonoBehaviour
     private bool isFading;
 
 
+    void OnEnable()
+    {
+        pauseAction.action.Enable();
+    }
+
+    void OnDisable()
+    {
+        pauseAction.action.Disable();
+    }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -34,7 +45,7 @@ public class PauseMenu : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        if (Input.GetKeyDown(KeyCode.Escape))
+        if (pauseAction.action.WasPressedThisFrame())
         {
             if (IsPaused) Resume();
             else Pause();

@@ -1455,6 +1455,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PauseMenu
   pauseMenuPanel: {fileID: 1820024570}
   player: {fileID: 1689117642}
+  pauseAction: {fileID: -9139419642919105441, guid: bf3f70409b19c9547b06b16e6c869791, type: 3}
   canvasGroup: {fileID: 1820024574}
   fadeSpeed: 8
   pauseVolume: {fileID: 1640006109}
@@ -2813,6 +2814,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 01bed604582aa274bb1fa9aa1efe2c6c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovementCC
+  moveAction: {fileID: 2332752798320803141, guid: bf3f70409b19c9547b06b16e6c869791, type: 3}
+  lookAction: {fileID: -448157175670516705, guid: bf3f70409b19c9547b06b16e6c869791, type: 3}
+  jumpAction: {fileID: -93926393504042553, guid: bf3f70409b19c9547b06b16e6c869791, type: 3}
+  sprintAction: {fileID: -4297579308167996975, guid: bf3f70409b19c9547b06b16e6c869791, type: 3}
   maxStamina: 100
   staminaDrainRate: 20
   staminaRegenRate: 15
